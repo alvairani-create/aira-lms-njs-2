@@ -13,7 +13,7 @@ export default function AdminDashboard() {
       try {
         const response = await fetch("/api/admin/dashboard", {
           credentials: "include",
-          cache: "no-store"
+          cache: "no-store",
         });
 
         const result = await response.json();
@@ -40,46 +40,76 @@ export default function AdminDashboard() {
     ["Manajemen Guru", "/admin/guru"],
     ["Manajemen Mapel", "/admin/mapel"],
     ["Manajemen Kepsek", "/admin/kepsek"],
-    ["Manajemen Kurikulum", "/admin/kurikulum"]
+    ["Manajemen Kurikulum", "/admin/kurikulum"],
   ];
 
   const stats = [
     {
       title: "Total Guru",
-      value: data?.statistik.totalGuru
+      value: data?.statistik?.totalGuru,
     },
     {
       title: "Total Siswa",
-      value: data?.statistik.totalSiswa
+      value: data?.statistik?.totalSiswa,
     },
     {
       title: "Total Kelas",
-      value: data?.statistik.totalKelas
+      value: data?.statistik?.totalKelas,
     },
     {
       title: "Pelajaran",
-      value: data?.statistik.totalPelajaran
-    }
+      value: data?.statistik?.totalPelajaran,
+    },
   ];
 
   const chart = data?.grafikSiswa || [];
-  const max = Math.max(...chart.map(x => x.total), 1);
+  const max = Math.max(...chart.map((x) => x.total), 1);
 
-  const points = chart.map((item, i) => {
-    const x = 20 + i * 76;
-    const y = 125 - (item.total / max) * 105;
-    return `${x},${y}`;
-  }).join(" ");
+  const points = chart
+    .map((item, i) => {
+      const x = 50 + i * 76;
+      const y = 125 - (item.total / max) * 105;
+      return `${x},${y}`;
+    })
+    .join(" ");
+
+  function formatTanggal(tanggal) {
+    if (!tanggal) return "-";
+
+    return new Date(tanggal).toLocaleString("id-ID", {
+      day: "2-digit",
+      month: "short",
+      year: "numeric",
+      hour: "2-digit",
+      minute: "2-digit",
+    });
+  }
+
+  function warnaTindakan(tindakan) {
+    if (tindakan === "Tambah") {
+      return "bg-green-100 text-green-700";
+    }
+
+    if (tindakan === "Edit") {
+      return "bg-blue-100 text-blue-700";
+    }
+
+    if (tindakan === "Hapus") {
+      return "bg-red-100 text-red-700";
+    }
+
+    return "bg-gray-100 text-gray-700";
+  }
 
   return (
     <div className="min-h-screen bg-[#f5f5f5] flex">
-
       {/* SIDEBAR */}
       <aside className="w-[140px] md:w-[140px] bg-[#08003d] text-white min-h-screen flex flex-col shrink-0">
-
         <div className="h-[80px] flex items-center justify-center text-center">
           <h2 className="font-bold italic text-sm leading-5">
-            EduLearn<br />Platform
+            EduLearn
+            <br />
+            Platform
           </h2>
         </div>
 
@@ -110,10 +140,8 @@ export default function AdminDashboard() {
 
       {/* MAIN */}
       <main className="flex-1 min-w-0 bg-white p-5 md:p-7">
-
         {/* HEADER */}
         <header className="flex justify-between items-center mb-6">
-
           <div>
             <h1 className="text-xl font-bold text-black">
               Dashboard
@@ -149,7 +177,6 @@ export default function AdminDashboard() {
 
         {/* STATISTIK */}
         <section className="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-5">
-
           {stats.map((item, i) => (
             <div
               key={i}
@@ -168,15 +195,12 @@ export default function AdminDashboard() {
               </h2>
             </div>
           ))}
-
         </section>
 
         {/* AKTIVITAS DAN GRAFIK */}
         <section className="grid grid-cols-1 xl:grid-cols-2 gap-6">
-
           {/* AKTIVITAS */}
           <div className="bg-[#aebcfb] p-4 min-h-[185px]">
-
             <h2 className="font-bold text-sm mb-3">
               Aktivitas Terbaru
             </h2>
@@ -184,25 +208,45 @@ export default function AdminDashboard() {
             {loading ? (
               <p className="text-xs">Memuat data...</p>
             ) : data?.aktivitas?.length > 0 ? (
-              data.aktivitas.map((item, i) => (
-                <div
-                  key={i}
-                  className="border-b border-gray-500 py-2 text-xs"
-                >
-                  {item}
-                </div>
-              ))
+              <div className="space-y-2">
+                {data.aktivitas.map((item) => (
+                  <div
+                    key={item._id}
+                    className="border-b border-gray-500/50 py-2"
+                  >
+                    <div className="flex justify-between items-center gap-2">
+                      <p className="font-semibold text-xs">
+                        {item.nama}
+                      </p>
+
+                      <span
+                        className={`text-[9px] px-2 py-1 rounded ${warnaTindakan(
+                          item.tindakan
+                        )}`}
+                      >
+                        {item.tindakan}
+                      </span>
+                    </div>
+
+                    <p className="text-[10px] mt-1">
+                      {item.deskripsi}
+                    </p>
+
+                    <p className="text-[9px] text-gray-700 mt-1">
+                      {formatTanggal(item.createdAt)}
+                    </p>
+                  </div>
+                ))}
+              </div>
             ) : (
               <p className="text-xs text-gray-700">
                 Belum ada catatan aktivitas.
               </p>
             )}
-
           </div>
 
           {/* GRAFIK */}
           <div className="bg-[#aebcfb] p-4 min-h-[185px]">
-
             <h2 className="font-bold text-sm">
               Statistik Siswa
             </h2>
@@ -216,7 +260,7 @@ export default function AdminDashboard() {
                 viewBox="0 0 460 165"
                 className="w-full"
               >
-                {[0, 1, 2, 3, 4].map(i => (
+                {[0, 1, 2, 3, 4].map((i) => (
                   <g key={i}>
                     <line
                       x1="48"
@@ -234,7 +278,7 @@ export default function AdminDashboard() {
                       textAnchor="end"
                       fill="black"
                     >
-                      {Math.round(max * (4 - i) / 4)}
+                      {Math.round((max * (4 - i)) / 4)}
                     </text>
                   </g>
                 ))}
@@ -246,12 +290,12 @@ export default function AdminDashboard() {
                       fill="none"
                       stroke="#111"
                       strokeWidth="1.5"
-                      transform="translate(30,0)"
                     />
 
                     {chart.map((item, i) => {
                       const x = 50 + i * 76;
-                      const y = 125 - (item.total / max) * 105;
+                      const y =
+                        125 - (item.total / max) * 105;
 
                       return (
                         <g key={i}>
@@ -279,46 +323,42 @@ export default function AdminDashboard() {
               </svg>
             </div>
           </div>
-
         </section>
 
         {/* PENGGUNA SISTEM */}
         <section className="mt-6 flex justify-center">
-
           <div className="bg-[#aebcfb] w-full max-w-[380px] p-4">
-
             <h2 className="font-bold text-sm mb-3">
               Pengguna Sistem
             </h2>
 
             <div className="grid grid-cols-3 gap-3 text-xs">
-
               {[
-                ["Admin", data?.pengguna.admin],
-                ["Kepala Sekolah", data?.pengguna.kepsek],
-                ["Guru", data?.pengguna.guru]
+                ["Admin", data?.pengguna?.admin],
+                ["Kepala Sekolah", data?.pengguna?.kepsek],
+                ["Guru", data?.pengguna?.guru],
               ].map(([name, total]) => (
                 <div
                   key={name}
                   className="flex items-center gap-2"
                 >
                   <div className="w-8 h-8 bg-white flex items-center justify-center text-[#b41c0b] font-bold">
-                    {name === "Admin" ? "A" :
-                     name === "Guru" ? "G" : "K"}
+                    {name === "Admin"
+                      ? "A"
+                      : name === "Guru"
+                        ? "G"
+                        : "K"}
                   </div>
 
                   <div>
                     <p className="font-medium">{name}</p>
-                    <p>{loading ? "..." : total}</p>
+                    <p>{loading ? "..." : total ?? 0}</p>
                   </div>
                 </div>
               ))}
-
             </div>
           </div>
-
         </section>
-
       </main>
     </div>
   );

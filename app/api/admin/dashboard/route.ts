@@ -1,17 +1,21 @@
 
 import { NextResponse } from "next/server";
 import { cookies } from "next/headers";
+
 import { connectDB } from "@/lib/mongodb";
 import { verifyAdminToken } from "@/lib/admin-session";
+
 import User from "@/models/user";
 import Kelas from "@/models/kelas";
+import Siswa from "@/models/siswa";
+import Mapel from "@/models/mapel";
+import Aktivitas from "@/models/aktivitas";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 export async function GET() {
   try {
-    // Verifikasi Admin
     const cookieStore = await cookies();
     const token = cookieStore.get("admin_session")?.value;
 
@@ -24,7 +28,6 @@ export async function GET() {
 
     await connectDB();
 
-    // Statistik berdasarkan MongoDB
     const [
       totalGuru,
       totalSiswa,
@@ -32,35 +35,42 @@ export async function GET() {
       totalAdmin,
       totalKepsek,
       totalWakakuri,
-      grafik
+      totalMapel,
+      grafik,
+      aktivitas,
     ] = await Promise.all([
       User.countDocuments({ role: "GURU" }),
-      User.countDocuments({ role: "MURID" }),
+      Siswa.countDocuments({}),
       Kelas.countDocuments({}),
       User.countDocuments({ role: "ADMIN" }),
       User.countDocuments({ role: "KEPSEK" }),
       User.countDocuments({ role: "WAKAKURI" }),
+      Mapel.countDocuments({}),
 
-      User.aggregate([
+      Siswa.aggregate([
         {
           $match: {
-            role: "MURID",
-            createdAt: { $exists: true }
-          }
+            createdAt: { $exists: true, $ne: null },
+          },
         },
         {
           $group: {
             _id: {
               year: { $year: "$createdAt" },
-              month: { $month: "$createdAt" }
+              month: { $month: "$createdAt" },
             },
-            total: { $sum: 1 }
-          }
-        }
-      ])
+            total: { $sum: 1 },
+          },
+        },
+      ]),
+
+      Aktivitas.find({})
+        .sort({ createdAt: -1 })
+        .limit(10)
+        .select("nama tindakan deskripsi createdAt")
+        .lean(),
     ]);
 
-    // Grafik 6 bulan terakhir
     const grafikSiswa = Array.from({ length: 6 }, (_, i) => {
       const date = new Date();
       date.setDate(1);
@@ -75,9 +85,9 @@ export async function GET() {
 
       return {
         bulan: date.toLocaleDateString("id-ID", {
-          month: "short"
+          month: "short",
         }),
-        total: item?.total || 0
+        total: item?.total || 0,
       };
     });
 
@@ -86,7 +96,7 @@ export async function GET() {
         totalGuru,
         totalSiswa,
         totalKelas,
-        totalPelajaran: null
+        totalPelajaran: totalMapel,
       },
 
       pengguna: {
@@ -94,13 +104,12 @@ export async function GET() {
         kepsek: totalKepsek,
         guru: totalGuru,
         wakakuri: totalWakakuri,
-        murid: totalSiswa
+        murid: totalSiswa,
       },
 
       grafikSiswa,
-      aktivitas: []
+      aktivitas,
     });
-
   } catch (error) {
     console.error("Dashboard API Error:", error);
 

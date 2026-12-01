@@ -2,10 +2,13 @@
 import { NextResponse } from "next/server";
 import { cookies } from "next/headers";
 import mongoose from "mongoose";
+
 import { connectDB } from "@/lib/mongodb";
 import { verifyAdminToken } from "@/lib/admin-session";
+
 import Kelas from "@/models/kelas";
 import User from "@/models/user";
+import Aktivitas from "@/models/aktivitas";
 
 export const runtime = "nodejs";
 
@@ -66,7 +69,6 @@ export async function PATCH(request: Request, context: Context) {
       );
     }
 
-    // Status lama dipertahankan jika frontend tidak mengirim status.
     let status = existingKelas.status;
 
     if (body.status !== undefined) {
@@ -136,6 +138,19 @@ export async function PATCH(request: Request, context: Context) {
       }
     ).populate("waliKelas", "name email");
 
+    if (!updated) {
+      return NextResponse.json(
+        { message: "Kelas tidak ditemukan" },
+        { status: 404 }
+      );
+    }
+
+    await Aktivitas.create({
+      nama: "Manajemen Kelas",
+      tindakan: "Edit",
+      deskripsi: `Admin memperbarui data kelas ${updated.namaKelas}.`,
+    });
+
     return NextResponse.json({
       message: "Kelas berhasil diperbarui",
       kelas: updated,
@@ -183,6 +198,12 @@ export async function DELETE(
         { status: 404 }
       );
     }
+
+    await Aktivitas.create({
+      nama: "Manajemen Kelas",
+      tindakan: "Hapus",
+      deskripsi: `Admin menghapus kelas ${deleted.namaKelas}.`,
+    });
 
     return NextResponse.json({
       message: "Kelas berhasil dihapus",

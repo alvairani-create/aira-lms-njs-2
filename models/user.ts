@@ -1,3 +1,4 @@
+
 import mongoose, { Schema, Document } from "mongoose";
 
 export interface IUser extends Document {
@@ -5,6 +6,9 @@ export interface IUser extends Document {
   email: string;
   password: string;
   role: "ADMIN" | "GURU" | "MURID" | "WAKAKURI" | "KEPSEK";
+  nip?: string;
+  mapel?: mongoose.Types.ObjectId;
+  status?: "Aktif" | "Nonaktif";
 }
 
 const UserSchema = new Schema<IUser>(
@@ -38,6 +42,24 @@ const UserSchema = new Schema<IUser>(
         "KEPSEK",
       ],
       default: "MURID",
+    },
+
+    nip: {
+      type: String,
+      trim: true,
+      sparse: true,
+      unique: true,
+    },
+
+    mapel: {
+      type: Schema.Types.ObjectId,
+      ref: "Mapel",
+    },
+
+    status: {
+      type: String,
+      enum: ["Aktif", "Nonaktif"],
+      default: "Aktif",
     },
   },
   {

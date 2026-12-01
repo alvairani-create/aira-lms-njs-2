@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useState } from "react";
@@ -12,22 +13,27 @@ export default function LoginPage() {
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
-
     setLoading(true);
 
     try {
-      const response = await fetch("/api/auth/login", {
+      let response = await fetch("/api/auth/login", {
         method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          email,
-          password,
-        }),
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email, password }),
       });
 
-      const data = await response.json();
+      let data = await response.json();
+
+      // Jika bukan akun Admin, coba login Guru
+      if (!response.ok && response.status === 401) {
+        response = await fetch("/api/guru/login", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ email, password }),
+        });
+
+        data = await response.json();
+      }
 
       if (!response.ok) {
         alert(data.message || "Login gagal");
@@ -36,16 +42,20 @@ export default function LoginPage() {
 
       alert(`Login berhasil! Selamat datang ${data.user.name}`);
 
-      if (data.user.role === "ADMIN") {
-        router.push("/admin");
-      } else if (data.user.role === "GURU") {
-        router.push("/guru");
-      } else if (data.user.role === "MURID") {
-        router.push("/murid");
-      } else if (data.user.role === "WAKAKURI") {
-        router.push("/wakakuri");
-      } else if (data.user.role === "KEPSEK") {
-        router.push("/kepsek");
+      const routes: Record<string, string> = {
+        ADMIN: "/admin",
+        GURU: "/guru",
+        MURID: "/murid",
+        WAKAKURI: "/wakakuri",
+        KEPSEK: "/kepsek",
+      };
+
+      const destination = routes[data.user.role];
+
+      if (destination) {
+        router.push(destination);
+      } else {
+        alert("Role akun tidak dikenali");
       }
     } catch (error) {
       console.error(error);
@@ -61,28 +71,18 @@ export default function LoginPage() {
 
         {/* BAGIAN KIRI */}
         <div className="w-1/2 bg-[#faf7f7] flex flex-col items-center justify-center p-10">
-
-          {/* BAGIAN KIRI */}
-<div className="w-1/2 bg-[#faf7f7] flex flex-col items-center justify-center p-10">
-
-  <div className="w-full max-w-md h-[650px] flex items-center justify-center">
-    <img
-      src="/edulearn.png"
-      alt="Ilustrasi EduLearn"
-      className="w-full h-full object-contain"
-    />
-  </div>
-
-</div>
-
-
+          <div className="w-full max-w-md h-[650px] flex items-center justify-center">
+            <img
+              src="/edulearn.png"
+              alt="Ilustrasi EduLearn"
+              className="w-full h-full object-contain"
+            />
+          </div>
         </div>
 
         {/* BAGIAN KANAN */}
         <div className="w-1/2 flex items-center justify-center p-10">
-
           <div className="w-full max-w-md bg-[#8796f2] p-10">
-
             <h2 className="text-2xl font-bold text-black">
               Login
             </h2>
@@ -92,8 +92,6 @@ export default function LoginPage() {
             </p>
 
             <form onSubmit={handleLogin} className="space-y-6">
-
-              {/* USERNAME / EMAIL */}
               <div>
                 <label className="block text-sm text-black mb-2">
                   Username
@@ -109,7 +107,6 @@ export default function LoginPage() {
                 />
               </div>
 
-              {/* PASSWORD */}
               <div>
                 <label className="block text-sm text-black mb-2">
                   Password
@@ -125,21 +122,16 @@ export default function LoginPage() {
                 />
               </div>
 
-              {/* BUTTON */}
               <button
                 type="submit"
                 disabled={loading}
-                className="w-full bg-[#3c2ff0] text-white py-3 mt-2 hover:bg-[#3024d8] transition"
+                className="w-full bg-[#3c2ff0] text-white py-3 mt-2 hover:bg-[#3024d8] transition disabled:opacity-60"
               >
                 {loading ? "Loading..." : "Login"}
               </button>
-
             </form>
-
           </div>
-
         </div>
-
       </div>
     </main>
   );

@@ -5,8 +5,10 @@ import mongoose from "mongoose";
 
 import { connectDB } from "@/lib/mongodb";
 import { verifyAdminToken } from "@/lib/admin-session";
+
 import Kelas from "@/models/kelas";
 import User from "@/models/user";
+import Aktivitas from "@/models/aktivitas";
 
 export const runtime = "nodejs";
 
@@ -47,7 +49,6 @@ export async function GET() {
       kelas,
       guru,
     });
-
   } catch (error) {
     console.error("GET Kelas Error:", error);
 
@@ -75,7 +76,6 @@ export async function POST(request: Request) {
     const namaKelas = body.namaKelas;
     const tingkat = body.tingkat;
     const waliKelas = body.waliKelas;
-
     const status = body.status ?? "Aktif";
 
     // VALIDASI INPUT
@@ -87,7 +87,10 @@ export async function POST(request: Request) {
       !waliKelas
     ) {
       return NextResponse.json(
-        { message: "Nama kelas, tingkat, dan wali kelas wajib diisi" },
+        {
+          message:
+            "Nama kelas, tingkat, dan wali kelas wajib diisi",
+        },
         { status: 400 }
       );
     }
@@ -146,6 +149,13 @@ export async function POST(request: Request) {
       status,
     });
 
+    // CATAT AKTIVITAS TAMBAH KELAS
+    await Aktivitas.create({
+      nama: "Manajemen Kelas",
+      tindakan: "Tambah",
+      deskripsi: `Admin menambahkan kelas ${namaBersih} dengan wali kelas ${guru.name}.`,
+    });
+
     const populatedKelas = await Kelas.findById(newKelas._id)
       .populate("waliKelas", "name email")
       .lean();
@@ -157,13 +167,10 @@ export async function POST(request: Request) {
       },
       { status: 201 }
     );
-
   } catch (error: unknown) {
     console.error("POST Kelas Error:", error);
 
-    if (
-      error instanceof mongoose.Error.ValidationError
-    ) {
+    if (error instanceof mongoose.Error.ValidationError) {
       return NextResponse.json(
         { message: "Data kelas tidak valid" },
         { status: 400 }

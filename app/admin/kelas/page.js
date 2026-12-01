@@ -39,7 +39,6 @@ export default function ManajemenKelas() {
 
       setKelas(Array.isArray(result.kelas) ? result.kelas : []);
       setGuru(Array.isArray(result.guru) ? result.guru : []);
-
     } catch (err) {
       setError(err.message || "Terjadi kesalahan");
     } finally {
@@ -116,7 +115,6 @@ export default function ManajemenKelas() {
       await loadData();
 
       alert(result.message);
-
     } catch (err) {
       setError(err.message || "Gagal menyimpan kelas");
     } finally {
@@ -145,7 +143,6 @@ export default function ManajemenKelas() {
       await loadData();
 
       alert(result.message);
-
     } catch (err) {
       alert(err.message || "Gagal menghapus kelas");
     }
@@ -166,7 +163,6 @@ export default function ManajemenKelas() {
 
       {/* SIDEBAR */}
       <aside className="w-[140px] bg-[#08003d] text-white flex flex-col shrink-0">
-
         <div className="h-[80px] flex items-center justify-center text-center">
           <h2 className="font-bold italic text-sm leading-5">
             EduLearn
@@ -198,7 +194,6 @@ export default function ManajemenKelas() {
             </a>
           </div>
         </div>
-
       </aside>
 
       {/* CONTENT */}
@@ -206,7 +201,6 @@ export default function ManajemenKelas() {
 
         {/* HEADER */}
         <header className="flex justify-between items-center mb-8">
-
           <div>
             <h1 className="text-xl font-bold text-black">
               Manajemen Kelas
@@ -218,7 +212,6 @@ export default function ManajemenKelas() {
           </div>
 
           <div className="flex items-center gap-2">
-
             <div className="w-7 h-7 rounded-full bg-[#b41c0b] flex items-center justify-center text-white font-bold">
               A
             </div>
@@ -227,9 +220,7 @@ export default function ManajemenKelas() {
               <p className="font-bold">Administrator</p>
               <p>Administrator</p>
             </div>
-
           </div>
-
         </header>
 
         {/* ERROR */}
@@ -239,11 +230,20 @@ export default function ManajemenKelas() {
           </div>
         )}
 
+        {/* BUTTON TAMBAH DI ATAS TABEL */}
+        <div className="mb-3 flex justify-end">
+          <button
+            type="button"
+            onClick={openAdd}
+            className="bg-[#3925ed] text-white px-5 py-2 text-xs hover:bg-[#2818c9]"
+          >
+            + Tambah Kelas
+          </button>
+        </div>
+
         {/* TABLE */}
         <div className="overflow-x-auto">
-
           <table className="w-full min-w-[650px] border-collapse text-center">
-
             <thead>
               <tr className="bg-[#dfa9e9] text-black text-xs">
                 <th className="p-3">No</th>
@@ -256,28 +256,24 @@ export default function ManajemenKelas() {
             </thead>
 
             <tbody>
-
               {loading ? (
                 <tr>
                   <td colSpan={6} className="p-8 text-sm">
                     Memuat data MongoDB...
                   </td>
                 </tr>
-
               ) : kelas.length === 0 ? (
                 <tr>
                   <td colSpan={6} className="p-8 text-sm">
                     Belum ada data kelas.
                   </td>
                 </tr>
-
               ) : (
                 kelas.map((item, index) => (
                   <tr
                     key={item._id}
                     className="bg-[#e4b9eb] border-b border-[#a88cae] text-[10px] text-black"
                   >
-
                     <td className="p-3">
                       {index + 1}
                     </td>
@@ -295,7 +291,6 @@ export default function ManajemenKelas() {
                     </td>
 
                     <td className="p-3">
-
                       <span
                         className={`px-2 py-1 ${
                           item.status === "Aktif"
@@ -305,13 +300,10 @@ export default function ManajemenKelas() {
                       >
                         {item.status || "Aktif"}
                       </span>
-
                     </td>
 
                     <td className="p-3">
-
                       <div className="flex justify-center gap-3">
-
                         <button
                           type="button"
                           onClick={() => openEdit(item)}
@@ -329,44 +321,22 @@ export default function ManajemenKelas() {
                         >
                           <span className="text-gray-600">▤</span>
                         </button>
-
                       </div>
-
                     </td>
-
                   </tr>
                 ))
               )}
-
             </tbody>
-
           </table>
-
-        </div>
-
-        {/* BUTTON TAMBAH */}
-        <div className="mt-5 flex justify-end">
-
-          <button
-            type="button"
-            onClick={openAdd}
-            className="bg-[#3925ed] text-white px-5 py-2 text-xs hover:bg-[#2818c9]"
-          >
-            + Tambah Kelas
-          </button>
-
         </div>
 
         {/* MODAL FORM */}
         {showForm && (
-
           <div className="fixed inset-0 z-50 bg-black/40 flex items-center justify-center p-4">
-
             <form
               onSubmit={saveKelas}
               className="bg-white w-full max-w-md p-6 shadow-xl"
             >
-
               <h2 className="font-bold text-lg mb-5">
                 {editing ? "Edit Kelas" : "Tambah Kelas"}
               </h2>
@@ -375,7 +345,6 @@ export default function ManajemenKelas() {
 
                 {/* NAMA KELAS */}
                 <div>
-
                   <label className="block text-xs mb-2">
                     Nama Kelas
                   </label>
@@ -393,12 +362,10 @@ export default function ManajemenKelas() {
                     placeholder="Masukkan nama kelas"
                     className="w-full border p-2 text-sm"
                   />
-
                 </div>
 
                 {/* TINGKAT */}
                 <div>
-
                   <label className="block text-xs mb-2">
                     Tingkat
                   </label>
@@ -414,19 +381,15 @@ export default function ManajemenKelas() {
                     }
                     className="w-full border p-2 text-sm"
                   >
-
                     <option value="">Pilih tingkat</option>
                     <option value="X">X</option>
                     <option value="XI">XI</option>
                     <option value="XII">XII</option>
-
                   </select>
-
                 </div>
 
                 {/* WALI KELAS */}
                 <div>
-
                   <label className="block text-xs mb-2">
                     Wali Kelas
                   </label>
@@ -442,7 +405,6 @@ export default function ManajemenKelas() {
                     }
                     className="w-full border p-2 text-sm"
                   >
-
                     <option value="">Pilih wali kelas</option>
 
                     {guru.map((item) => (
@@ -450,7 +412,6 @@ export default function ManajemenKelas() {
                         {item.name}
                       </option>
                     ))}
-
                   </select>
 
                   {guru.length === 0 && (
@@ -458,12 +419,10 @@ export default function ManajemenKelas() {
                       Belum ada akun Guru di database.
                     </p>
                   )}
-
                 </div>
 
                 {/* STATUS */}
                 <div>
-
                   <label className="block text-xs mb-2">
                     Status
                   </label>
@@ -478,19 +437,14 @@ export default function ManajemenKelas() {
                     }
                     className="w-full border p-2 text-sm"
                   >
-
                     <option value="Aktif">Aktif</option>
                     <option value="Nonaktif">Nonaktif</option>
-
                   </select>
-
                 </div>
-
               </div>
 
               {/* BUTTON MODAL */}
               <div className="flex justify-end gap-2 mt-6">
-
                 <button
                   type="button"
                   onClick={() => {
@@ -511,17 +465,12 @@ export default function ManajemenKelas() {
                 >
                   {saving ? "Menyimpan..." : "Simpan"}
                 </button>
-
               </div>
-
             </form>
-
           </div>
-
         )}
 
       </main>
-
     </div>
   );
 }
